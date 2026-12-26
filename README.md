@@ -72,3 +72,7 @@ Any static host works the same way, and so does a local web server (for example 
 - `index.html`: the whole app (collage, pin viewer, night dimming, status bar, Boards screen).
 - `manifest.webmanifest`, `icon-180.png`, `icon-512.png`: let it open full screen from a Home Screen with its own icon.
 - `docs/`: the screenshots in this README.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
