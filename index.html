@@ -31,20 +31,64 @@
 html, body { height: 100%; margin: 0; background: var(--ground); color: var(--ink); overflow: hidden; }
 body { font-family: var(--font-ui); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
+/* The wall is a little wider and taller than the screen so the slow screen-protection shift never shows an edge. */
 #wall {
-  position: fixed; inset: 0;
+  position: fixed; top: -16px; bottom: -16px; left: -48px; right: -48px;
   display: flex; gap: var(--gap);
   padding-left: var(--gap); padding-right: var(--gap);
+  transition: transform 90s linear; will-change: transform;
 }
 .col { flex: 1 1 0; min-width: 0; position: relative; }
 .track { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: var(--gap); will-change: transform; }
 .tile { width: 100%; border-radius: var(--radius); overflow: hidden; background: var(--tile); flex: none; }
 .tile img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
 .tile.in img { opacity: 1; }
+.tile { cursor: pointer; }
+
+/* Night dimming: a black layer over the wall during the hours you set */
+#night {
+  position: fixed; inset: 0; z-index: 4; background: #000;
+  opacity: 0; pointer-events: none; transition: opacity 40s ease;
+}
+#night.on { pointer-events: auto; }
+#night.on.dim { opacity: 0.72; }
+#night.on.dark { opacity: 1; }
+#night.peek { opacity: 0 !important; pointer-events: none; transition: opacity .6s ease; }
+
+/* Optional clock and date */
+#clock {
+  position: fixed; z-index: 6; pointer-events: none;
+  left: calc(32px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 18px 26px 18px 22px; border-radius: 26px;
+  background: radial-gradient(closest-side, rgba(8,7,6,0.55), rgba(8,7,6,0.35) 70%, rgba(8,7,6,0));
+  text-shadow: 0 2px 18px rgba(0,0,0,0.6);
+  transition: transform 90s linear, opacity 2s ease;
+}
+#clock .time { font-size: clamp(44px, 7.5vw, 96px); font-weight: 200; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+#clock .date { margin-top: 8px; font-size: clamp(15px, 1.8vw, 20px); font-weight: 500; color: var(--ink-soft); }
+body.night #clock { opacity: 0.45; }
+
+/* Tap a pin to see it big */
+#viewer {
+  position: fixed; inset: 0; z-index: 8; display: flex; overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(8, 7, 6, 0.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  animation: fade .25s ease;
+}
+.card { margin: auto; display: grid; gap: 16px; justify-items: center; max-width: min(760px, 100%); }
+.card .big { position: relative; border-radius: 20px; overflow: hidden; background: var(--tile); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.card .big img { display: block; max-width: min(92vw, 760px); max-height: 68vh; width: auto; height: auto; }
+.card .words { text-align: center; display: grid; gap: 6px; max-width: 620px; -webkit-user-select: text; user-select: text; }
+.card .title { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+.card .desc { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.card .row { justify-content: center; }
+a.btn { display: inline-block; text-decoration: none; font: 600 14px/1 var(--font-ui); border-radius: 999px; padding: 10px 16px; }
+a.btn.primary { background: var(--accent); color: #1d1710; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Status bar that appears only when you tap */
 #hud {
-  position: fixed; z-index: 5; left: 50%; transform: translate(-50%, 12px);
+  position: fixed; z-index: 7; left: 50%; transform: translate(-50%, 12px);
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   max-width: calc(100vw - 32px); box-sizing: border-box;
@@ -68,12 +112,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 
 /* Boards screen */
 #settings {
-  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 10; display: flex;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background: rgba(8, 7, 6, 0.6); overflow-y: auto;
 }
 .sheet {
-  width: min(600px, 100%); box-sizing: border-box; padding: 24px; border-radius: 22px;
+  margin: auto; width: min(600px, 100%); box-sizing: border-box; padding: 24px; border-radius: 22px;
   background: var(--glass); border: 1px solid var(--line);
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   display: grid; gap: 18px; -webkit-user-select: text; user-select: text;
@@ -100,12 +144,41 @@ input[type="text"], input[type="url"], select {
 .empty { font-size: 14px; color: var(--ink-soft); padding: 8px 0; }
 #board-errors { color: var(--warn); font-size: 14px; line-height: 1.5; margin: 0; }
 .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.sheet h3 { margin: 6px 0 0; font-size: 17px; letter-spacing: -0.01em; }
+.night-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; align-items: end; }
+.night-row .field { gap: 6px; }
+@media (max-width: 560px) { .night-row { grid-template-columns: 1fr 1fr; } .night-row .field:first-child { grid-column: 1 / -1; } }
+input[type="time"] {
+  font: 15px/1.4 var(--font-ui); color: var(--ink); background: rgba(0,0,0,0.35);
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; box-sizing: border-box; width: 100%; min-width: 0;
+}
+input[type="time"]:disabled, select:disabled { opacity: 0.45; }
+.check { display: flex; align-items: center; gap: 12px; font-size: 15px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; margin: 0; }
+.check small { display: block; color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .tile img { transition: none; } #hud { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tile img { transition: none; } #hud { transition: none; } #viewer { animation: none; } }
 </style>
 </head>
 <body>
 <div id="wall" aria-hidden="true"></div>
+<div id="night" aria-hidden="true"></div>
+<div id="clock" aria-hidden="true" hidden><div class="time"></div><div class="date"></div></div>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Pin" hidden>
+  <div class="card">
+    <div class="big"><img id="viewer-img" alt=""></div>
+    <div class="words">
+      <p class="title" id="viewer-title"></p>
+      <p class="desc" id="viewer-desc"></p>
+    </div>
+    <div class="row">
+      <a class="btn primary" id="viewer-open" target="_blank" rel="noopener">Open in Pinterest</a>
+      <button type="button" id="viewer-boards">Boards</button>
+      <button type="button" id="viewer-close">Close</button>
+    </div>
+  </div>
+</div>
 
 <div id="hud" role="status">
   <span id="status">Loading pins…</span>
@@ -117,14 +190,14 @@ input[type="text"], input[type="url"], select {
 <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
   <form class="sheet" id="settings-form" novalidate>
     <h2 id="settings-title">Saved boards</h2>
-    <p>Tick the boards you want on the wall, or tap Show to switch to just that board. Boards must be public.</p>
+    <p>Tick the boards you want on the wall, or tap Show to switch to just that board. A board section link works too. Boards must be public.</p>
 
     <ul id="saved-list"></ul>
 
     <div class="field">
       <span class="label">Save a new board</span>
       <div class="add-row">
-        <input type="url" id="add-link" placeholder="pinterest.com/you/board" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Board link">
+        <input type="url" id="add-link" placeholder="pinterest.com/you/board or /board/section"autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Board link">
         <input type="text" id="add-name" placeholder="Name (optional)" aria-label="Board name">
         <button type="button" id="add-btn">Save board</button>
       </div>
@@ -141,9 +214,34 @@ input[type="text"], input[type="url"], select {
       </select>
     </div>
 
+    <h3>Display</h3>
+
+    <div class="night-row">
+      <div class="field">
+        <label class="label" for="night-mode">Night dimming</label>
+        <select id="night-mode">
+          <option value="off">Off</option>
+          <option value="dim">Dim the wall</option>
+          <option value="dark">Turn the wall dark</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="night-from">From</label>
+        <input type="time" id="night-from" value="22:00">
+      </div>
+      <div class="field">
+        <label class="label" for="night-to">Until</label>
+        <input type="time" id="night-to" value="07:00">
+      </div>
+    </div>
+    <p>During those hours, a tap brings the wall back for 2 minutes.</p>
+
+    <label class="check"><input type="checkbox" id="clock-input"><span>Show the clock and date</span></label>
+    <label class="check"><input type="checkbox" id="shift-input"><span>Protect the screen<small>Shifts the collage a little every few minutes so nothing stays in one place.</small></span></label>
+
     <div class="row">
       <button type="button" id="cancel-btn">Cancel</button>
-      <button type="submit" class="primary" id="save-btn">Show ticked boards</button>
+      <button type="submit" class="primary" id="save-btn">Save and show</button>
     </div>
   </form>
 </div>
@@ -164,8 +262,10 @@ input[type="text"], input[type="url"], select {
   function readStore(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
   function writeStore(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
-  // Accepts "https://www.pinterest.com/user/board/", "pinterest.com/user/board", "user/board" or a profile link.
+  // Accepts "https://www.pinterest.com/user/board/", "pinterest.com/user/board", "user/board",
+  // a board section ("user/board/section") or a profile link.
   const RESERVED = new Set(["pin", "search", "ideas", "today", "settings", "business", "_", "explore"]);
+  const NOT_SECTIONS = new Set(["pins", "more_ideas", "more-ideas", "_tools", "organize", "_shop", "_saved", "followers"]);
   function parseBoard(raw) {
     let s = String(raw || "").trim();
     if (!s) return null;
@@ -173,11 +273,16 @@ input[type="text"], input[type="url"], select {
     s = s.replace(/[?#].*$/, "").replace(/^https?:\/\//i, "").replace(/^([a-z]{2,3}\.)?(www\.)?pinterest\.[a-z.]+\//i, "");
     const parts = s.split("/").filter(Boolean);
     if (!parts.length || RESERVED.has(parts[0].toLowerCase())) return { error: "That doesn't look like a board link." };
-    if (parts[2]) return { error: "Board sections aren't supported. Use the board link itself." };
-    let user, board;
-    try { user = decodeURIComponent(parts[0]); board = parts[1] ? decodeURIComponent(parts[1]) : null; }
-    catch (e) { return { error: "That link has characters it can't read." }; }
-    return { user, board, label: board ? user + "/" + board : user };
+    if (parts[2] && NOT_SECTIONS.has(parts[2].toLowerCase())) parts.length = 2;
+    if (parts.length > 3) return { error: "That doesn't look like a board or section link." };
+    let user, board, section;
+    try {
+      user = decodeURIComponent(parts[0]);
+      board = parts[1] ? decodeURIComponent(parts[1]) : null;
+      section = parts[2] ? decodeURIComponent(parts[2]) : null;
+    } catch (e) { return { error: "That link has characters it can't read." }; }
+    const label = [user, board, section].filter(Boolean).join("/");
+    return { user, board, section, label };
   }
   function keyOf(link) { const b = parseBoard(link); return b && !b.error ? b.label.toLowerCase() : String(link).trim().toLowerCase(); }
   function canonical(link) { const b = parseBoard(link); return b && !b.error ? "https://www.pinterest.com/" + b.label + "/" : String(link).trim(); }
@@ -185,7 +290,24 @@ input[type="text"], input[type="url"], select {
   function displayName(entry) {
     if (entry.name) return entry.name;
     const b = parseBoard(entry.link);
-    return b && !b.error ? prettify(b.board || b.user) : entry.link;
+    if (!b || b.error) return entry.link;
+    return b.section ? prettify(b.board) + " · " + prettify(b.section) : prettify(b.board || b.user);
+  }
+
+  // Display settings, with defaults for anyone upgrading from the earlier version.
+  const DEFAULT_DISPLAY = { night: { mode: "off", from: "22:00", to: "07:00" }, clock: false, shift: true };
+  const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function cleanDisplay(s) {
+    const n = (s && s.night) || {};
+    return {
+      night: {
+        mode: ["off", "dim", "dark"].includes(n.mode) ? n.mode : DEFAULT_DISPLAY.night.mode,
+        from: TIME_RE.test(n.from) ? n.from : DEFAULT_DISPLAY.night.from,
+        to: TIME_RE.test(n.to) ? n.to : DEFAULT_DISPLAY.night.to
+      },
+      clock: s && typeof s.clock === "boolean" ? s.clock : DEFAULT_DISPLAY.clock,
+      shift: s && typeof s.shift === "boolean" ? s.shift : DEFAULT_DISPLAY.shift
+    };
   }
 
   // Saved settings: library = every saved board; active = the ones on the wall now.
@@ -207,14 +329,16 @@ input[type="text"], input[type="url"], select {
     active = (active || []).filter((l) => keys.has(keyOf(l)));
     if (!active.length && library.length) active = [library[0].link];
     const speed = SPEEDS[q.get("speed")] ? q.get("speed") : (SPEEDS[s.speed] ? s.speed : "medium");
-    return { library, active, speed };
+    return Object.assign({ library, active, speed }, cleanDisplay(s));
   }
   let settings = loadSettings();
   function persist() { writeStore(STORE_KEY, settings); }
 
   // ---- Reading pins from Pinterest's public board widget feed ------------
+  // Same endpoints Pinterest's own embed widget (pinit_main.js) uses for boards, sections and profiles.
   function feedUrl(b) {
     const u = encodeURIComponent(b.user);
+    if (b.section) return "https://widgets.pinterest.com/v3/pidgets/sections/" + u + "/" + encodeURIComponent(b.board) + "/" + encodeURIComponent(b.section) + "/pins/";
     return b.board
       ? "https://widgets.pinterest.com/v3/pidgets/boards/" + u + "/" + encodeURIComponent(b.board) + "/pins/"
       : "https://widgets.pinterest.com/v3/pidgets/users/" + u + "/pins/";
@@ -238,10 +362,20 @@ input[type="text"], input[type="url"], select {
       const im = p.images || {};
       const best = im["564x"] || im["474x"] || im["237x"] || im["236x"] || Object.values(im)[0];
       if (!best || !best.url) return null;
-      return { id: String(p.id), src: best.url, w: best.width || 236, h: best.height || 314, color: p.dominant_color || null };
+      const large = im["736x"] || im.orig || im.originals || null;
+      const clean = (t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 600);
+      const title = clean(p.title || p.grid_title || (p.rich_metadata && p.rich_metadata.title));
+      let desc = clean(p.description);
+      if (desc === title) desc = "";
+      return {
+        id: String(p.id), src: best.url, w: best.width || 236, h: best.height || 314, color: p.dominant_color || null,
+        big: large && large.url ? large.url : "", title, desc
+      };
     }).filter(Boolean);
-    const boardName = data && data.data && data.data.board && data.data.board.name ? String(data.data.board.name) : "";
-    return { pins: list, name: boardName };
+    const d = (data && data.data) || {};
+    const bn = d.board && d.board.name ? String(d.board.name) : "";
+    const boardName = d.section && d.section.title ? (bn ? bn + " · " : "") + String(d.section.title) : bn;
+    return { pins: list, name: boardName, isSection: !!d.section };
   }
   async function boardPins(b) {
     try { const n = normalize(await jsonp(feedUrl(b), 12000)); if (n.pins.length) return n; } catch (e) {}
@@ -344,7 +478,7 @@ input[type="text"], input[type="url"], select {
     img.onload = () => t.classList.add("in");
     img.onerror = () => { bad.add(p.id); };
     img.src = p.src;
-    t.appendChild(img); t._h = h;
+    t.appendChild(img); t._h = h; t._pin = p;
     col.track.appendChild(t);
     col.height += h + GAP;
     return true;
@@ -367,7 +501,7 @@ input[type="text"], input[type="url"], select {
   }
   function tick(t) {
     const dt = Math.min(0.1, last ? (t - last) / 1000 : 0); last = t;
-    if (running) {
+    if (running && viewerEl.hidden && !nightDark) {
       const need = window.innerHeight + 500;
       for (const c of cols) {
         c.offset += c.speed * dt;
@@ -403,10 +537,96 @@ input[type="text"], input[type="url"], select {
   }
   function showHud(ms) { hud.classList.add("show"); clearTimeout(hudTimer); hudTimer = setTimeout(() => hud.classList.remove("show"), ms || 5000); }
   function hideHud() { hud.classList.remove("show"); clearTimeout(hudTimer); }
+  // Taps: a pin opens it big; anywhere else (the gaps between pins) shows the status bar.
   document.body.addEventListener("click", (e) => {
-    if (!settingsEl.hidden || hud.contains(e.target)) return;
+    if (!settingsEl.hidden || !viewerEl.hidden || hud.contains(e.target)) return;
+    if (e.target === nightEl) { peekNight(); showHud(); return; }
+    const tile = e.target.closest && e.target.closest(".tile");
+    if (tile && tile._pin) { openViewer(tile._pin); return; }
     if (hud.classList.contains("show")) hideHud(); else showHud();
   });
+
+  // ---- Pin viewer --------------------------------------------------------
+  const viewerEl = document.getElementById("viewer"), viewerImg = document.getElementById("viewer-img");
+  const viewerTitle = document.getElementById("viewer-title"), viewerDesc = document.getElementById("viewer-desc");
+  const viewerOpen = document.getElementById("viewer-open");
+  function bigUrl(p) {
+    if (p.big) return p.big;
+    return /\/\d+x\//.test(p.src) && /pinimg\.com\//.test(p.src) ? p.src.replace(/\/\d+x\//, "/736x/") : p.src;
+  }
+  function openViewer(p) {
+    hideHud();
+    viewerImg.onerror = () => { viewerImg.onerror = null; if (viewerImg.src !== p.src) viewerImg.src = p.src; };
+    viewerImg.src = bigUrl(p);
+    viewerTitle.textContent = p.title || ""; viewerTitle.hidden = !p.title;
+    viewerDesc.textContent = p.desc || ""; viewerDesc.hidden = !p.desc;
+    const real = /^\d+$/.test(p.id);
+    viewerOpen.hidden = !real;
+    if (real) viewerOpen.href = "https://www.pinterest.com/pin/" + p.id + "/";
+    viewerEl.hidden = false;
+  }
+  function closeViewer() { viewerEl.hidden = true; viewerImg.removeAttribute("src"); last = 0; }
+  viewerEl.addEventListener("click", (e) => { if (e.target === viewerEl || e.target.classList.contains("card")) closeViewer(); });
+  document.getElementById("viewer-close").addEventListener("click", closeViewer);
+  document.getElementById("viewer-boards").addEventListener("click", () => { closeViewer(); openSettings(); });
+  viewerOpen.addEventListener("click", () => setTimeout(closeViewer, 300));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewerEl.hidden) closeViewer(); });
+
+  // ---- Night dimming -----------------------------------------------------
+  const nightEl = document.getElementById("night");
+  let nightDark = false, peekUntil = 0, peekTimer = 0;
+  function minutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+  function inNight(now) {
+    const n = settings.night; if (n.mode === "off") return false;
+    const a = minutes(n.from), b = minutes(n.to), t = now.getHours() * 60 + now.getMinutes();
+    if (a === b) return false;
+    return a < b ? (t >= a && t < b) : (t >= a || t < b);
+  }
+  function updateNight() {
+    const on = inNight(new Date());
+    const peeking = on && Date.now() < peekUntil;
+    nightEl.classList.toggle("on", on);
+    nightEl.classList.toggle("dim", settings.night.mode === "dim");
+    nightEl.classList.toggle("dark", settings.night.mode === "dark");
+    nightEl.classList.toggle("peek", peeking);
+    document.body.classList.toggle("night", on && !peeking);
+    nightDark = on && !peeking && settings.night.mode === "dark";   // the drift rests while the wall is dark
+  }
+  function peekNight() {
+    peekUntil = Date.now() + 2 * 60 * 1000;
+    updateNight();
+    clearTimeout(peekTimer); peekTimer = setTimeout(updateNight, 2 * 60 * 1000 + 50);
+  }
+
+  // ---- Clock and date ----------------------------------------------------
+  const clockEl = document.getElementById("clock"), clockTime = clockEl.querySelector(".time"), clockDate = clockEl.querySelector(".date");
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+  const dateFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+  function updateClock() {
+    clockEl.hidden = !settings.clock;
+    if (!settings.clock) return;
+    const now = new Date();
+    clockTime.textContent = timeFmt.format(now);
+    clockDate.textContent = dateFmt.format(now);
+  }
+
+  // ---- Screen protection: drift the whole wall (and the clock) to a new spot every few minutes ----
+  function updateShift(first) {
+    if (!settings.shift) { wall.style.transform = ""; clockEl.style.transform = ""; return; }
+    const r = (n) => (Math.random() * 2 - 1) * n;
+    const x = r(40).toFixed(1), y = r(12).toFixed(1);
+    if (first) wall.style.transition = "none";
+    wall.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    clockEl.style.transform = "translate3d(" + r(18).toFixed(1) + "px," + r(14).toFixed(1) + "px,0)";
+    if (first) { void wall.offsetWidth; wall.style.transition = ""; }
+  }
+
+  // One gentle timer for the clock, night dimming and the shift.
+  let tickCount = 0;
+  function everyFew() {
+    updateClock(); updateNight();
+    if (++tickCount % 12 === 0) updateShift(false);     // every 3 minutes (12 × 15 s)
+  }
   pauseBtn.addEventListener("click", () => { running = !running; pauseBtn.textContent = running ? "Pause" : "Resume"; showHud(); });
 
   // Full screen button: only in a Safari tab that supports it (a Home Screen app is already full screen)
@@ -429,7 +649,11 @@ input[type="text"], input[type="url"], select {
   const listEl = document.getElementById("saved-list"), speedInput = document.getElementById("speed-input");
   const addLink = document.getElementById("add-link"), addName = document.getElementById("add-name");
   const errorsEl = document.getElementById("board-errors");
+  const nightMode = document.getElementById("night-mode"), nightFrom = document.getElementById("night-from"), nightTo = document.getElementById("night-to");
+  const clockInput = document.getElementById("clock-input"), shiftInput = document.getElementById("shift-input");
   let draft = null;
+  function syncNightInputs() { nightFrom.disabled = nightTo.disabled = nightMode.value === "off"; }
+  nightMode.addEventListener("change", syncNightInputs);
 
   function showError(msg) { errorsEl.textContent = msg; errorsEl.hidden = !msg; }
   function renderList() {
@@ -465,6 +689,8 @@ input[type="text"], input[type="url"], select {
     hideHud();
     draft = { library: settings.library.map((e) => ({ link: e.link, name: e.name || "" })), on: new Set(settings.active.map(keyOf)) };
     speedInput.value = settings.speed;
+    nightMode.value = settings.night.mode; nightFrom.value = settings.night.from; nightTo.value = settings.night.to; syncNightInputs();
+    clockInput.checked = settings.clock; shiftInput.checked = settings.shift;
     addLink.value = ""; addName.value = ""; showError("");
     renderList();
     settingsEl.hidden = false;
@@ -491,9 +717,14 @@ input[type="text"], input[type="url"], select {
     if (addLink.value.trim()) { addBoard(); if (!errorsEl.hidden) return; }
     const active = draft.library.filter((e) => draft.on.has(keyOf(e.link))).map((e) => e.link);
     if (!active.length) { showError(draft.library.length ? "Tick at least one board to show." : "Save a board first."); return; }
-    settings = { library: draft.library, active, speed: speedInput.value in SPEEDS ? speedInput.value : "medium" };
+    const display = cleanDisplay({
+      night: { mode: nightMode.value, from: nightFrom.value, to: nightTo.value },
+      clock: clockInput.checked, shift: shiftInput.checked
+    });
+    settings = Object.assign({ library: draft.library, active, speed: speedInput.value in SPEEDS ? speedInput.value : "medium" }, display);
     persist();
     settingsEl.hidden = true;
+    peekUntil = 0; updateNight(); updateClock(); updateShift(false);
     statusEl.textContent = "Loading pins…"; showHud(60000);
     await refresh(true, true);
   }
@@ -517,6 +748,8 @@ input[type="text"], input[type="url"], select {
   let resizeTimer = 0;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 300); });
 
+  updateNight(); updateClock(); updateShift(true);
+  setInterval(everyFew, 15000);
   refresh(true, false).then(() => { requestAnimationFrame(tick); keepAwake(); });
   setInterval(() => refresh(false, false), REFRESH_MS);
 })();
