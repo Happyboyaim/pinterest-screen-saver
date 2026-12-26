@@ -407,7 +407,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     ];
     const ratios = [1.33, 1.5, 1.0, 1.25, 1.78, 0.8, 1.4, 1.2, 1.6];
     const words = ["run", "read", "build", "travel", "play", "learn", "grow", "make", "rest"];
-    const titles = ["Sunrise over the bay", "Sound waves", "Dot grid study", "Bookshelf stripes", "", "Golden hour", "Ripples", "Night city", "Library rows", ""];
+    const titles = [["Sunrise", "Harvest moon", "Low sun"], ["Rainbow arcs", "Ripples", "Sound waves"], ["Dot grid", "Night lights", "Polka dots"], ["Bookshelf", "Skyline bars", "Stripes"]];
     const out = [];
     for (let i = 0; i < 18; i++) {
       const w = 360, h = Math.round(w * ratios[i % ratios.length]);
@@ -423,7 +423,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
       else if (m === 2) { g.globalAlpha = .8; for (let x = 24; x < w; x += 34) for (let y = 24; y < h; y += 34) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); } }
       else if (m === 3) { g.globalAlpha = .85; for (let k = 0; k < 7; k++) g.fillRect(0, (h / 7) * k, w * (0.3 + ((k * 37) % 60) / 100), h / 14); }
       else { g.font = "600 " + Math.round(w * 0.26) + "px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words[i % words.length], w / 2, h / 2); }
-      const title = titles[i % titles.length] || words[i % words.length].replace(/^./, (x) => x.toUpperCase());
+      const title = m < 4 ? titles[m][Math.floor(i / 5) % 3] : words[i % words.length].replace(/^./, (x) => x.toUpperCase());
       out.push({ id: "sample-" + i, src: c.toDataURL("image/jpeg", 0.84), w, h, color: bg, title, desc: "A sample image. Add your own Pinterest board on the Boards screen to see your pins here." });
     }
     return out;
@@ -700,7 +700,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   async function apply() {
     if (addLink.value.trim()) { addBoard(); if (!errorsEl.hidden) return; }
     const active = draft.library.filter((e) => draft.on.has(keyOf(e.link))).map((e) => e.link);
-    if (!active.length) { showError(draft.library.length ? "Tick at least one board to show." : "Save a board first."); return; }
+    if (!active.length && draft.library.length) { showError("Tick at least one board to show."); return; }   // with no boards at all, settings still save and sample images show
     const display = cleanDisplay({
       night: { mode: nightMode.value, from: nightFrom.value, to: nightTo.value },
       shift: shiftInput.checked
