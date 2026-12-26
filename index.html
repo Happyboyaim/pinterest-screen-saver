@@ -59,9 +59,10 @@ body { font-family: var(--font-ui); -webkit-user-select: none; user-select: none
 #clock {
   position: fixed; z-index: 6; pointer-events: none;
   left: calc(32px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  padding: 18px 26px 18px 22px; border-radius: 26px;
-  background: radial-gradient(closest-side, rgba(8,7,6,0.55), rgba(8,7,6,0.35) 70%, rgba(8,7,6,0));
-  text-shadow: 0 2px 18px rgba(0,0,0,0.6);
+  padding: 18px 26px 18px 24px; border-radius: 26px;
+  background: rgba(14, 13, 12, 0.5); border: 1px solid rgba(236, 230, 222, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(0.8); backdrop-filter: blur(16px) saturate(0.8);
+  text-shadow: 0 1px 12px rgba(0,0,0,0.45);
   transition: transform 90s linear, opacity 2s ease;
 }
 #clock .time { font-size: clamp(44px, 7.5vw, 96px); font-weight: 200; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
