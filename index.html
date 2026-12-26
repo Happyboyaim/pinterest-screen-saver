@@ -177,7 +177,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
 <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
   <form class="sheet" id="settings-form" novalidate>
     <h2 id="settings-title">Saved boards</h2>
-    <p>Tick the boards you want on the wall, or tap Show to switch to just that board. A board section link works too. Boards must be public.</p>
+    <p id="settings-intro">Tick the boards you want on the wall, or tap Show to switch to just that board. A board section link works too. Boards must be public.</p>
 
     <ul id="saved-list"></ul>
 
@@ -237,7 +237,6 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   "use strict";
 
   // ---- Settings -----------------------------------------------------------
-  const DEFAULT_BOARDS = ["https://www.pinterest.com/dankong2004/2027/"];
   const STORE_KEY = "boardwall.settings.v1";
   const CACHE_KEY = "boardwall.pins.v1";
   const SPEEDS = { slow: 7, medium: 13, fast: 22 };      // pixels per second
@@ -301,7 +300,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     let library = Array.isArray(s.library) ? s.library.filter((e) => e && e.link) : null;
     let active = Array.isArray(s.active) ? s.active : null;
     if (!library) {                                         // first run, or the older one-list format
-      const old = Array.isArray(s.boards) && s.boards.length ? s.boards : DEFAULT_BOARDS;
+      const old = Array.isArray(s.boards) ? s.boards : [];      // a brand-new visitor starts with no boards
       library = old.map((l) => ({ link: canonical(l), name: "" }));
       active = library.map((e) => e.link);
     }
@@ -317,6 +316,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     return Object.assign({ library, active, speed }, cleanDisplay(s));
   }
   let settings = loadSettings();
+  const DEMO = (() => { try { return new URLSearchParams(location.search).has("demo"); } catch (e) { return false; } })();
   function persist() { writeStore(STORE_KEY, settings); }
 
   // ---- Reading pins from Pinterest's public board widget feed ------------
@@ -369,6 +369,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   }
 
   async function loadPins() {
+    if (DEMO) return { pins: samplePins(), source: "demo", ok: 0, failed: [] };
     const boards = settings.active.map(parseBoard).filter((b) => b && !b.error);
     const results = await Promise.allSettled(boards.map(boardPins));
     const seen = new Set(); const pins = []; const failed = []; let ok = 0, named = false;
@@ -405,7 +406,8 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
       ["#162024", "#d9e3e0"], ["#6d4b3b", "#f3e6d3"], ["#2a2a33", "#c9a0d0"], ["#d6c7b0", "#2e3a40"]
     ];
     const ratios = [1.33, 1.5, 1.0, 1.25, 1.78, 0.8, 1.4, 1.2, 1.6];
-    const words = ["run", "read", "build", "travel", "play", "learn", "2027", "make", "rest"];
+    const words = ["run", "read", "build", "travel", "play", "learn", "grow", "make", "rest"];
+    const titles = ["Sunrise over the bay", "Sound waves", "Dot grid study", "Bookshelf stripes", "", "Golden hour", "Ripples", "Night city", "Library rows", ""];
     const out = [];
     for (let i = 0; i < 18; i++) {
       const w = 360, h = Math.round(w * ratios[i % ratios.length]);
@@ -421,7 +423,8 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
       else if (m === 2) { g.globalAlpha = .8; for (let x = 24; x < w; x += 34) for (let y = 24; y < h; y += 34) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); } }
       else if (m === 3) { g.globalAlpha = .85; for (let k = 0; k < 7; k++) g.fillRect(0, (h / 7) * k, w * (0.3 + ((k * 37) % 60) / 100), h / 14); }
       else { g.font = "600 " + Math.round(w * 0.26) + "px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words[i % words.length], w / 2, h / 2); }
-      out.push({ id: "sample-" + i, src: c.toDataURL("image/jpeg", 0.84), w, h, color: bg });
+      const title = titles[i % titles.length] || words[i % words.length].replace(/^./, (x) => x.toUpperCase());
+      out.push({ id: "sample-" + i, src: c.toDataURL("image/jpeg", 0.84), w, h, color: bg, title, desc: "A sample image. Add your own Pinterest board on the Boards screen to see your pins here." });
     }
     return out;
   }
@@ -516,6 +519,8 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     if (res.source === "live") html = "<b>" + n + "</b> pins · " + (names.length <= 2 ? names.map((x) => "<b>" + esc(x) + "</b>").join(" + ") : "<b>" + res.ok + "</b> boards");
     else if (res.source === "file") html = "<b>" + n + "</b> pins from the saved pin list";
     else if (res.source === "cached") html = "Showing <b>" + n + "</b> saved pins. Pinterest didn't answer just now.";
+    else if (res.source === "demo") html = "Sample images (demo)";
+    else if (!settings.active.length) html = "Sample images. Tap <b>Boards</b> to add a Pinterest board.";
     else html = "Sample images. <span class=\"warn\">Your boards couldn't be read here.</span>";
     if (res.failed && res.failed.length && res.source !== "sample") html += " · <span class=\"warn\">Couldn't read " + res.failed.map(esc).join(", ") + "</span>";
     statusEl.innerHTML = html;
@@ -665,8 +670,14 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     nightMode.value = settings.night.mode; nightFrom.value = settings.night.from; nightTo.value = settings.night.to; syncNightInputs();
     shiftInput.checked = settings.shift;
     addLink.value = ""; addName.value = ""; showError("");
+    const first = !settings.library.length;
+    document.getElementById("settings-title").textContent = first ? "Welcome to Board Wall" : "Saved boards";
+    document.getElementById("settings-intro").textContent = first
+      ? "Paste the link to a public Pinterest board (or a board section) and tap Save and show. Your boards are saved on this device only."
+      : "Tick the boards you want on the wall, or tap Show to switch to just that board. A board section link works too. Boards must be public.";
     renderList();
     settingsEl.hidden = false;
+    if (first) setTimeout(() => { try { addLink.focus(); } catch (e) {} }, 50);
   }
   boardsBtn.addEventListener("click", openSettings);
   document.getElementById("cancel-btn").addEventListener("click", () => { settingsEl.hidden = true; });
@@ -709,7 +720,8 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     setPins(res.pins);
     if (rebuild) build();
     setStatus(res);
-    if (res.source !== "live" || (res.failed && res.failed.length)) showHud(9000);   // only speak up when something's wrong
+    if (res.source === "demo") hideHud();
+    else if (res.source !== "live" || (res.failed && res.failed.length)) showHud(9000);   // only speak up when something's wrong
     else if (confirm) showHud(3000);
     else hideHud();
   }
@@ -723,7 +735,10 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
 
   updateNight(); updateShift(true);
   setInterval(everyFew, 15000);
-  refresh(true, false).then(() => { requestAnimationFrame(tick); keepAwake(); });
+  refresh(true, false).then(() => {
+    requestAnimationFrame(tick); keepAwake();
+    if (!DEMO && !settings.library.length) openSettings();   // first visit: ask for a board
+  });
   setInterval(() => refresh(false, false), REFRESH_MS);
 })();
 </script>
