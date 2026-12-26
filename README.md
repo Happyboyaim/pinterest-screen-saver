@@ -4,7 +4,7 @@ A full-screen collage of Pinterest pins that drifts slowly upward, made to run o
 
 ## What's in this folder
 
-- `index.html`: the whole app (collage, pin viewer, clock, night dimming, status bar, Boards screen).
+- `index.html`: the whole app (collage, pin viewer, night dimming, status bar, Boards screen).
 - `manifest.webmanifest`, `icon-180.png`, `icon-512.png`: let it open full screen from the iPad Home Screen with its own icon.
 
 ## How it gets pins
@@ -47,5 +47,4 @@ Boards are re-read every 6 hours while the app is open. Nothing appears on scree
 ## Display settings (bottom of the Boards screen)
 
 - **Night dimming:** Off, Dim the wall, or Turn the wall dark, between the From and Until times (default 10 PM to 7 AM, off until you pick a mode). The change fades in slowly. While it's on, a tap brings the wall back for 2 minutes. When the wall is dark the drift rests. On most iPads a black screen still has its backlight on, so Dark lowers the light but the screen stays lit.
-- **Show the clock and date:** a large clock in the lower left. Off by default.
-- **Protect the screen:** on by default. Every 3 minutes the whole collage (and the clock) slides a few pixels to a new spot over about 90 seconds, so the gaps between columns and the clock never sit in one place for hours.
+- **Protect the screen:** on by default. Every 3 minutes the whole collage slides a few pixels to a new spot over about 90 seconds, so the gaps between columns never sit in one place for hours.

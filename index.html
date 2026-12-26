@@ -55,19 +55,6 @@ body { font-family: var(--font-ui); -webkit-user-select: none; user-select: none
 #night.on.dark { opacity: 1; }
 #night.peek { opacity: 0 !important; pointer-events: none; transition: opacity .6s ease; }
 
-/* Optional clock and date */
-#clock {
-  position: fixed; z-index: 6; pointer-events: none;
-  left: calc(32px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  padding: 18px 26px 18px 24px; border-radius: 26px;
-  background: rgba(14, 13, 12, 0.5); border: 1px solid rgba(236, 230, 222, 0.08);
-  -webkit-backdrop-filter: blur(16px) saturate(0.8); backdrop-filter: blur(16px) saturate(0.8);
-  text-shadow: 0 1px 12px rgba(0,0,0,0.45);
-  transition: transform 90s linear, opacity 2s ease;
-}
-#clock .time { font-size: clamp(44px, 7.5vw, 96px); font-weight: 200; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-#clock .date { margin-top: 8px; font-size: clamp(15px, 1.8vw, 20px); font-weight: 500; color: var(--ink-soft); }
-body.night #clock { opacity: 0.45; }
 
 /* Tap a pin to see it big */
 #viewer {
@@ -164,7 +151,6 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
 <body>
 <div id="wall" aria-hidden="true"></div>
 <div id="night" aria-hidden="true"></div>
-<div id="clock" aria-hidden="true" hidden><div class="time"></div><div class="date"></div></div>
 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Pin" hidden>
   <div class="card">
@@ -237,7 +223,6 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     </div>
     <p>During those hours, a tap brings the wall back for 2 minutes.</p>
 
-    <label class="check"><input type="checkbox" id="clock-input"><span>Show the clock and date</span></label>
     <label class="check"><input type="checkbox" id="shift-input"><span>Protect the screen<small>Shifts the collage a little every few minutes so nothing stays in one place.</small></span></label>
 
     <div class="row">
@@ -296,7 +281,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   }
 
   // Display settings, with defaults for anyone upgrading from the earlier version.
-  const DEFAULT_DISPLAY = { night: { mode: "off", from: "22:00", to: "07:00" }, clock: false, shift: true };
+  const DEFAULT_DISPLAY = { night: { mode: "off", from: "22:00", to: "07:00" }, shift: true };
   const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   function cleanDisplay(s) {
     const n = (s && s.night) || {};
@@ -306,7 +291,6 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
         from: TIME_RE.test(n.from) ? n.from : DEFAULT_DISPLAY.night.from,
         to: TIME_RE.test(n.to) ? n.to : DEFAULT_DISPLAY.night.to
       },
-      clock: s && typeof s.clock === "boolean" ? s.clock : DEFAULT_DISPLAY.clock,
       shift: s && typeof s.shift === "boolean" ? s.shift : DEFAULT_DISPLAY.shift
     };
   }
@@ -599,33 +583,21 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     clearTimeout(peekTimer); peekTimer = setTimeout(updateNight, 2 * 60 * 1000 + 50);
   }
 
-  // ---- Clock and date ----------------------------------------------------
-  const clockEl = document.getElementById("clock"), clockTime = clockEl.querySelector(".time"), clockDate = clockEl.querySelector(".date");
-  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-  const dateFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
-  function updateClock() {
-    clockEl.hidden = !settings.clock;
-    if (!settings.clock) return;
-    const now = new Date();
-    clockTime.textContent = timeFmt.format(now);
-    clockDate.textContent = dateFmt.format(now);
-  }
 
-  // ---- Screen protection: drift the whole wall (and the clock) to a new spot every few minutes ----
+  // ---- Screen protection: drift the whole wall to a new spot every few minutes ----
   function updateShift(first) {
-    if (!settings.shift) { wall.style.transform = ""; clockEl.style.transform = ""; return; }
+    if (!settings.shift) { wall.style.transform = ""; return; }
     const r = (n) => (Math.random() * 2 - 1) * n;
     const x = r(40).toFixed(1), y = r(12).toFixed(1);
     if (first) wall.style.transition = "none";
     wall.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-    clockEl.style.transform = "translate3d(" + r(18).toFixed(1) + "px," + r(14).toFixed(1) + "px,0)";
     if (first) { void wall.offsetWidth; wall.style.transition = ""; }
   }
 
-  // One gentle timer for the clock, night dimming and the shift.
+  // One gentle timer for night dimming and the shift.
   let tickCount = 0;
   function everyFew() {
-    updateClock(); updateNight();
+    updateNight();
     if (++tickCount % 12 === 0) updateShift(false);     // every 3 minutes (12 × 15 s)
   }
   pauseBtn.addEventListener("click", () => { running = !running; pauseBtn.textContent = running ? "Pause" : "Resume"; showHud(); });
@@ -651,7 +623,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   const addLink = document.getElementById("add-link"), addName = document.getElementById("add-name");
   const errorsEl = document.getElementById("board-errors");
   const nightMode = document.getElementById("night-mode"), nightFrom = document.getElementById("night-from"), nightTo = document.getElementById("night-to");
-  const clockInput = document.getElementById("clock-input"), shiftInput = document.getElementById("shift-input");
+  const shiftInput = document.getElementById("shift-input");
   let draft = null;
   function syncNightInputs() { nightFrom.disabled = nightTo.disabled = nightMode.value === "off"; }
   nightMode.addEventListener("change", syncNightInputs);
@@ -691,7 +663,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     draft = { library: settings.library.map((e) => ({ link: e.link, name: e.name || "" })), on: new Set(settings.active.map(keyOf)) };
     speedInput.value = settings.speed;
     nightMode.value = settings.night.mode; nightFrom.value = settings.night.from; nightTo.value = settings.night.to; syncNightInputs();
-    clockInput.checked = settings.clock; shiftInput.checked = settings.shift;
+    shiftInput.checked = settings.shift;
     addLink.value = ""; addName.value = ""; showError("");
     renderList();
     settingsEl.hidden = false;
@@ -720,12 +692,12 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     if (!active.length) { showError(draft.library.length ? "Tick at least one board to show." : "Save a board first."); return; }
     const display = cleanDisplay({
       night: { mode: nightMode.value, from: nightFrom.value, to: nightTo.value },
-      clock: clockInput.checked, shift: shiftInput.checked
+      shift: shiftInput.checked
     });
     settings = Object.assign({ library: draft.library, active, speed: speedInput.value in SPEEDS ? speedInput.value : "medium" }, display);
     persist();
     settingsEl.hidden = true;
-    peekUntil = 0; updateNight(); updateClock(); updateShift(false);
+    peekUntil = 0; updateNight(); updateShift(false);
     statusEl.textContent = "Loading pins…"; showHud(60000);
     await refresh(true, true);
   }
@@ -749,7 +721,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
   let resizeTimer = 0;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 300); });
 
-  updateNight(); updateClock(); updateShift(true);
+  updateNight(); updateShift(true);
   setInterval(everyFew, 15000);
   refresh(true, false).then(() => { requestAnimationFrame(tick); keepAwake(); });
   setInterval(() => refresh(false, false), REFRESH_MS);
