@@ -1,10 +1,12 @@
-# Board Wall
+# Pinterest Screen Saver
+
+*An independent project. Not made by, endorsed by or affiliated with Pinterest.*
 
 Turn any public Pinterest board into a slow, full-screen collage. It's made for an iPad on a stand or a spare screen, and works like a screensaver: pins drift upward, nothing else is on screen until you tap, and it can dim itself at night.
 
-![Board Wall showing a drifting collage of pins](docs/wall.png)
+![Pinterest Screen Saver showing a drifting collage of pins](docs/wall.png)
 
-**Try it:** open <https://happyboyaim.github.io/board-wall/>, paste the link to a public Pinterest board, and tap **Save and show**. To see it with sample images and no board, open <https://happyboyaim.github.io/board-wall/?demo>.
+**Try it:** open <https://happyboyaim.github.io/pinterest-screen-saver/>, paste the link to a public Pinterest board, and tap **Save and show**. To see it with sample images and no board, open <https://happyboyaim.github.io/pinterest-screen-saver/?demo>.
 
 ## What it does
 
@@ -23,11 +25,11 @@ Turn any public Pinterest board into a slow, full-screen collage. It's made for 
 
 ## Set it up on an iPad
 
-1. Open <https://happyboyaim.github.io/board-wall/> (or your own copy, see below) in Safari.
+1. Open <https://happyboyaim.github.io/pinterest-screen-saver/> (or your own copy, see below) in Safari.
 2. Tap **Share > Add to Home Screen**. Keep **Open as Web App** on, then tap **Add**.
-3. Open **Board Wall** from the Home Screen. Paste a board link and tap **Save and show**. The Home Screen app keeps its own saved boards, separate from Safari.
+3. Open **Screen Saver** from the Home Screen (you can rename the icon when you add it). Paste a board link and tap **Save and show**. The Home Screen app keeps its own saved boards, separate from Safari.
 4. Keep the screen on: **Settings > Display & Brightness > Auto-Lock > Never**. Leave the iPad plugged in.
-5. Optional, to stop the app being swiped away: **Settings > Accessibility > Guided Access**, turn it on, set a passcode, and set **Display Auto-Lock** to **Never**. Open Board Wall, triple-click the top (or Home) button and tap **Start**. Triple-click again and enter the passcode to end.
+5. Optional, to stop the app being swiped away: **Settings > Accessibility > Guided Access**, turn it on, set a passcode, and set **Display Auto-Lock** to **Never**. Open the app, triple-click the top (or Home) button and tap **Start**. Triple-click again and enter the passcode to end.
 
 iPadOS doesn't allow third-party screensavers, so this runs as a Home Screen web app. The iPad's own time and battery bar can't be hidden from a web page.
 
@@ -55,7 +57,7 @@ Each board is read straight from Pinterest's public widget feed, the same feed P
 - If a board can't be read, the status bar says which one. The wall then shows the last pins it read on that device, or sample images.
 - Short `pin.it` links don't work. Open the board in Pinterest and copy the full `pinterest.com` link.
 
-Board Wall isn't made by or affiliated with Pinterest.
+Pinterest Screen Saver isn't made by, endorsed by or affiliated with Pinterest. Pinterest is a trademark of Pinterest, Inc.
 
 ## Host your own copy
 
@@ -63,7 +65,7 @@ Everything is one page with no build step.
 
 1. Fork this repository (or create a new public repository and upload these files).
 2. In the repository: **Settings > Pages > Build and deployment > Source: Deploy from a branch**. Branch `main`, folder `/ (root)`. Save.
-3. After a minute or two the page is at `https://YOUR-GITHUB-NAME.github.io/board-wall/`.
+3. After a minute or two the page is at `https://YOUR-GITHUB-NAME.github.io/pinterest-screen-saver/`.
 
 Any static host works the same way, and so does a local web server (for example `python3 -m http.server` in this folder).
 

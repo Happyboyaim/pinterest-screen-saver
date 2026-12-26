@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Board Wall">
+<meta name="apple-mobile-web-app-title" content="Screen Saver">
 <meta name="theme-color" content="#0e0d0c">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Board Wall</title>
+<title>Pinterest Screen Saver</title>
 <style>
 /* Layout: full-bleed columns of pins drifting slowly upward; nothing on screen until you tap. One deliberate dark look. */
 :root {
@@ -671,7 +671,7 @@ input[type="time"]:disabled, select:disabled { opacity: 0.45; }
     shiftInput.checked = settings.shift;
     addLink.value = ""; addName.value = ""; showError("");
     const first = !settings.library.length;
-    document.getElementById("settings-title").textContent = first ? "Welcome to Board Wall" : "Saved boards";
+    document.getElementById("settings-title").textContent = first ? "Welcome to Pinterest Screen Saver" : "Saved boards";
     document.getElementById("settings-intro").textContent = first
       ? "Paste the link to a public Pinterest board (or a board section) and tap Save and show. Your boards are saved on this device only."
       : "Tick the boards you want on the wall, or tap Show to switch to just that board. A board section link works too. Boards must be public.";
