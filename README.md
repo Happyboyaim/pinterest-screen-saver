@@ -4,7 +4,7 @@
 
 Turn any public Pinterest board into a slow, full-screen collage. It's made for an iPad on a stand or a spare screen, and works like a screensaver: pins drift upward, nothing else is on screen until you tap, and it can dim itself at night.
 
-![Pinterest Screen Saver showing a drifting collage of pins](docs/wall.png)
+![Pinterest Screen Saver running full screen on an iPad, showing a collage of pins](docs/ipad.jpg)
 
 **Try it:** open <https://happyboyaim.github.io/pinterest-screen-saver/>, paste the link to a public Pinterest board, and tap **Save and show**. To see it with sample images and no board, open <https://happyboyaim.github.io/pinterest-screen-saver/?demo>.
 
@@ -21,7 +21,7 @@ Turn any public Pinterest board into a slow, full-screen collage. It's made for 
 | --- | --- |
 | ![A pin opened big with its title and buttons](docs/pin.png) | ![The Boards screen asking for a first board, with display settings](docs/settings.png) |
 
-*Screenshots use the built-in sample images.*
+*The top picture is a real iPad. These two use the built-in sample images.*
 
 ## Set it up on an iPad
 
